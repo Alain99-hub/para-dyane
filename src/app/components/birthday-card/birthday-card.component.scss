@@ -1,4 +1,5 @@
 @use 'mixins' as *;
+@use 'paper' as *;
 
 :host {
   --paper: #fff6ec;
@@ -36,140 +37,11 @@
 
 // --- papel -------------------------------------------------------------------
 .card {
-  position: relative;
-  width: min(34rem, 100%);
-  padding: clamp(2.2rem, 6vw, 3.25rem) clamp(1.4rem, 6vw, 3rem);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(120% 80% at 50% 0%, #fffaf4, transparent 60%),
-    linear-gradient(180deg, var(--paper), var(--paper-edge));
-  color: var(--card-ink);
-  text-align: center;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 40px 90px -40px rgba(0, 0, 0, 0.95),
-    0 0 120px -30px color-mix(in oklab, var(--rose) 45%, transparent);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 10px;
-    border: 1px solid color-mix(in oklab, var(--gold-deep) 30%, transparent);
-    border-radius: 12px;
-    pointer-events: none;
-  }
+  @include paper-card;
 }
 
-.kicker,
 .eyebrow {
-  @include label(0.62rem);
-  color: var(--gold-deep);
-  letter-spacing: 0.3em;
-}
-
-// --- portada -----------------------------------------------------------------
-.card--front {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-
-  @include motion {
-    animation: card-in 900ms var(--ease-out) both;
-  }
-}
-
-.cake {
-  width: clamp(96px, 26vw, 128px);
-  height: auto;
-  margin-block: 0.25rem;
-  overflow: visible;
-}
-
-.cake__flame,
-.cake__glow {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.cake__flame {
-  @include motion {
-    animation: flicker 1.6s ease-in-out infinite;
-  }
-}
-
-.cake__glow {
-  transform-origin: center;
-
-  @include motion {
-    animation: bloom 2.4s var(--ease-in-out) infinite;
-  }
-}
-
-.to {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  font-family: var(--font-display);
-  font-style: italic;
-}
-
-.to__label {
-  font-size: 1.1rem;
-  color: var(--card-muted);
-}
-
-.to__name {
-  font-weight: 300;
-  font-size: clamp(3.2rem, 2rem + 7vw, 5rem);
-  letter-spacing: -0.03em;
-  color: var(--rose-deep);
-  padding-bottom: 0.1em;
-}
-
-.front-line {
-  max-width: 26ch;
-  font-size: 0.95rem;
-  color: var(--card-muted);
-  text-wrap: balance;
-}
-
-.open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.5rem;
-  min-height: 50px;
-  padding: 0.85rem 1.7rem;
-  border-radius: 99px;
-  background: var(--card-ink);
-  color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  box-shadow: 0 16px 36px -18px color-mix(in oklab, var(--rose-deep) 80%, transparent);
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    background var(--dur) var(--ease-out);
-
-  svg {
-    width: 16px;
-    height: 16px;
-    color: var(--rose);
-  }
-
-  @include hoverable {
-    &:hover {
-      background: var(--rose-deep);
-      transform: translateY(-2px);
-    }
-  }
-
-  &:active {
-    transform: translateY(1px);
-  }
+  @include card-label;
 }
 
 // --- interior ----------------------------------------------------------------
@@ -178,6 +50,13 @@
 
   @include motion {
     animation: card-open 1000ms var(--ease-out) both;
+  }
+}
+
+// El sello cede: la tarjeta entera acusa el golpe.
+.card--inside.is-breaking {
+  @include motion {
+    animation: micro-shake 380ms linear;
   }
 }
 
@@ -244,13 +123,21 @@
   color: var(--card-muted);
 }
 
+// La firma se escribe de izquierda a derecha cuando termina de leerse el mensaje.
+// El recorte deja margen para que la cursiva no pierda sus remates.
 .sign__name {
+  align-self: center;
   font-size: 1.5rem;
   color: var(--card-ink);
+
+  @include motion {
+    animation: sign-write 1500ms var(--ease-in-out) 1700ms both;
+  }
 }
 
 // --- el secreto --------------------------------------------------------------
 .secret {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -270,6 +157,7 @@
 }
 
 .seal {
+  position: relative;
   display: grid;
   place-items: center;
   width: 58px;
@@ -295,27 +183,95 @@
   translate: 0 -0.06em;
 }
 
-.seal[data-taps='1'] {
-  animation: seal-wobble 520ms var(--ease-out);
+@include motion {
+  .seal[data-taps='1'] {
+    animation: seal-wobble 520ms var(--ease-out);
+  }
+
+  .seal[data-taps='2'] {
+    animation:
+      seal-shake 620ms var(--ease-out),
+      seal-glow 1.6s var(--ease-in-out) 620ms infinite;
+  }
+
+  .seal[data-taps='3'] {
+    animation: seal-burst 240ms ease-out forwards;
+  }
 }
 
-.seal[data-taps='2'] {
-  animation:
-    seal-shake 620ms var(--ease-out),
-    seal-glow 1.6s var(--ease-in-out) 620ms infinite;
+// Grietas: cada trazo se dibuja con `stroke-dashoffset` (pathLength = 1).
+.seal__cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  filter: drop-shadow(0 0.6px 0 rgba(255, 214, 224, 0.4));
 }
 
-.seal[data-taps='3'] {
-  animation: seal-burst 700ms var(--ease-out) forwards;
+.crack {
+  fill: none;
+  stroke: rgba(52, 6, 20, 0.78);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+
+  @include motion {
+    transition: stroke-dashoffset 420ms var(--ease-out);
+  }
 }
 
+.seal:is([data-taps='1'], [data-taps='2'], [data-taps='3']) .crack--1,
+.seal:is([data-taps='2'], [data-taps='3']) .crack--2 {
+  stroke-dashoffset: 0;
+}
+
+// Fragmentos de cera que saltan al romperse el sello (centro del sello de 58px).
+.shards {
+  position: absolute;
+  left: 50%;
+  top: calc(1.5rem + 29px);
+  pointer-events: none;
+}
+
+.shard {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  background: radial-gradient(circle at 35% 30%, #d9687f, #9e2f4b 60%, #6d1a31);
+  clip-path: polygon(50% 0, 100% 38%, 78% 100%, 12% 86%, 0 30%);
+  opacity: 0;
+
+  &:nth-child(even) {
+    clip-path: polygon(0 0, 100% 20%, 60% 100%);
+  }
+
+  &:nth-child(3n) {
+    clip-path: polygon(20% 0, 100% 50%, 30% 100%, 0 55%);
+  }
+
+  @include motion {
+    animation: shard-fly 760ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) forwards;
+  }
+}
+
+// El vacío sale del sello justo después de que los fragmentos salten.
 .void {
   position: fixed;
   inset: 0;
   z-index: 5;
   background: var(--ink);
   clip-path: circle(0 at var(--x) var(--y));
-  animation: void-open 950ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
+
+  @include motion {
+    animation: void-open 950ms cubic-bezier(0.7, 0, 0.3, 1) 220ms forwards;
+  }
 }
 
 // --- confeti -----------------------------------------------------------------
@@ -347,14 +303,6 @@
 }
 
 // --- keyframes ---------------------------------------------------------------
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 30px, 0) scale(0.96);
-    filter: blur(6px);
-  }
-}
-
 @keyframes card-open {
   from {
     opacity: 0;
@@ -367,16 +315,6 @@
   from {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
-  }
-}
-
-@keyframes flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) rotate(-2deg);
-  }
-  50% {
-    transform: scale(0.9, 1.12) rotate(3deg);
   }
 }
 
@@ -416,9 +354,37 @@
 }
 
 @keyframes seal-burst {
-  to {
-    transform: scale(1.5);
+  0% {
     box-shadow: 0 0 60px 20px color-mix(in oklab, var(--gold) 70%, transparent);
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes shard-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.7));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 46px)) rotate(var(--spin));
+  }
+}
+
+
+@keyframes sign-write {
+  from {
+    clip-path: inset(-0.3em 100% -0.3em -0.3em);
+  }
+  to {
+    clip-path: inset(-0.3em -0.4em -0.3em -0.3em);
   }
 }
 

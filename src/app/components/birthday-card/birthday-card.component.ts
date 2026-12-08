@@ -15,8 +15,9 @@ import { ExperienceService } from '../../core/services/experience.service';
 import { prefersReducedMotion } from '../../core/utils/motion';
 import { BIRTHDAY } from '../../data/dossier.data';
 import { ParticlesComponent } from '../ui/particles/particles.component';
+import { CardEnvelopeComponent } from './card-envelope/card-envelope.component';
 
-type CardState = 'closed' | 'open' | 'breaking';
+type CardState = 'closed' | 'opening' | 'open' | 'breaking';
 
 interface ConfettiPiece {
   readonly dx: string;
@@ -27,8 +28,25 @@ interface ConfettiPiece {
   readonly round: boolean;
 }
 
+interface Shard {
+  readonly dx: string;
+  readonly dy: string;
+  readonly spin: string;
+  readonly size: string;
+  readonly delay: string;
+}
+
 /** Toques al sello necesarios para romperlo. */
 const TAPS_TO_BREAK = 3;
+
+/**
+ * Lo que dura la apertura del sobre: la vela se apaga, la solapa se levanta,
+ * asoma la carta y el sobre se retira (igual que los tiempos del SCSS).
+ */
+const OPENING_MS = 1250;
+
+/** Pausa para que los fragmentos del sello salten antes de que llegue el vacío. */
+const SHATTER_MS = 220;
 
 /** Lo que tarda el vacío en tragarse la tarjeta antes de ceder el paso a la expansión. */
 const VOID_MS = 950;
@@ -50,6 +68,20 @@ const CONFETTI: readonly ConfettiPiece[] = Array.from({ length: 30 }, (_, index)
   };
 });
 
+/** Fragmentos de cera del sello roto: también fijos, para que estalle siempre igual. */
+const SHARDS: readonly Shard[] = Array.from({ length: 7 }, (_, index) => {
+  const angle = (index / 7) * Math.PI * 2 + 0.45;
+  const distance = 48 + ((index * 19) % 36);
+
+  return {
+    dx: `${Math.round(Math.cos(angle) * distance)}px`,
+    dy: `${Math.round(Math.sin(angle) * distance - 18)}px`,
+    spin: `${((index * 67) % 300) - 150}deg`,
+    size: `${8 + ((index * 5) % 8)}px`,
+    delay: `${(index % 3) * 18}ms`,
+  };
+});
+
 /**
  * Pantalla principal: la tarjeta de cumpleaños.
  *
@@ -60,7 +92,7 @@ const CONFETTI: readonly ConfettiPiece[] = Array.from({ length: 30 }, (_, index)
 @Component({
   selector: 'app-birthday-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ParticlesComponent],
+  imports: [CardEnvelopeComponent, ParticlesComponent],
   templateUrl: './birthday-card.component.html',
   styleUrl: './birthday-card.component.scss',
 })
@@ -70,6 +102,7 @@ export class BirthdayCardComponent {
 
   protected readonly card = BIRTHDAY;
   protected readonly confetti = CONFETTI;
+  protected readonly shards = SHARDS;
 
   protected readonly state = signal<CardState>('closed');
   protected readonly taps = signal(0);
@@ -96,11 +129,22 @@ export class BirthdayCardComponent {
       return;
     }
 
-    this.state.set('open');
     // La expansión de dominio usa esta imagen: se precarga para que no aparezca a medias.
     new Image().src = 'art/verdict.jpg';
 
-    // El botón desaparece al abrir; el foco pasa al interior de la tarjeta.
+    if (prefersReducedMotion()) {
+      this.reveal();
+      return;
+    }
+
+    this.state.set('opening');
+    this.timers.push(setTimeout(() => this.reveal(), OPENING_MS));
+  }
+
+  /** La carta queda a la vista y el foco pasa al interior de la tarjeta. */
+  private reveal(): void {
+    this.state.set('open');
+
     afterNextRender(() => this.inside()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });
@@ -128,7 +172,10 @@ export class BirthdayCardComponent {
 
     this.state.set('breaking');
     this.timers.push(
-      setTimeout(() => this.experience.expandDomain(), prefersReducedMotion() ? 0 : VOID_MS),
+      setTimeout(
+        () => this.experience.expandDomain(),
+        prefersReducedMotion() ? 0 : SHATTER_MS + VOID_MS,
+      ),
     );
   }
 }

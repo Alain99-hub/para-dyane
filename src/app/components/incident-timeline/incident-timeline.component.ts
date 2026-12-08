@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RevealDirective } from '../../core/directives/reveal.directive';
+import { ScrambleDirective } from '../../core/directives/scramble.directive';
 import { INCIDENT, PHASES, SYMPTOMS } from '../../data/dossier.data';
 import { PhaseLabelComponent } from '../ui/phase-label/phase-label.component';
 
@@ -8,7 +9,7 @@ import { PhaseLabelComponent } from '../ui/phase-label/phase-label.component';
 @Component({
   selector: 'app-incident-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PhaseLabelComponent, RevealDirective],
+  imports: [PhaseLabelComponent, RevealDirective, ScrambleDirective],
   templateUrl: './incident-timeline.component.html',
   styleUrl: './incident-timeline.component.scss',
   host: {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 
 import { RevealDirective } from '../../core/directives/reveal.directive';
+import { ScrambleDirective } from '../../core/directives/scramble.directive';
 import { TiltDirective } from '../../core/directives/tilt.directive';
 import { PHASES, TECHNIQUES } from '../../data/dossier.data';
 import { PhaseLabelComponent } from '../ui/phase-label/phase-label.component';
@@ -9,7 +10,7 @@ import { PhaseLabelComponent } from '../ui/phase-label/phase-label.component';
 @Component({
   selector: 'app-cursed-techniques',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PhaseLabelComponent, RevealDirective, TiltDirective],
+  imports: [PhaseLabelComponent, RevealDirective, ScrambleDirective, TiltDirective],
   templateUrl: './cursed-techniques.component.html',
   styleUrl: './cursed-techniques.component.scss',
   host: {

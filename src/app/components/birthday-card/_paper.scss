@@ -1,0 +1,40 @@
+@use 'mixins' as *;
+
+// =============================================================================
+//  PAPEL DE LA TARJETA — compartido por la portada (sobre) y el interior.
+//  Sin salida CSS propia. Los colores (`--paper`, `--card-ink`…) los define el
+//  :host de la tarjeta y los heredan sus componentes hijos.
+// =============================================================================
+
+/// Hoja de papel con brillo superior, sombra y filete interior dorado.
+@mixin paper-card {
+  position: relative;
+  width: min(34rem, 100%);
+  padding: clamp(2.2rem, 6vw, 3.25rem) clamp(1.4rem, 6vw, 3rem);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fffaf4, transparent 60%),
+    linear-gradient(180deg, var(--paper), var(--paper-edge));
+  color: var(--card-ink);
+  text-align: center;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 40px 90px -40px rgba(0, 0, 0, 0.95),
+    0 0 120px -30px color-mix(in oklab, var(--rose) 45%, transparent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid color-mix(in oklab, var(--gold-deep) 30%, transparent);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+}
+
+/// Rótulo pequeño en dorado («Tienes correspondencia», «Hoy es tu día»).
+@mixin card-label {
+  @include label(0.62rem);
+  color: var(--gold-deep);
+  letter-spacing: 0.3em;
+}

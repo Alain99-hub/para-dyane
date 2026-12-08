@@ -12,7 +12,7 @@ import {
 
 import { AudioService } from '../../core/services/audio.service';
 import { ExperienceService } from '../../core/services/experience.service';
-import { clamp } from '../../core/utils/motion';
+import { clamp, prefersReducedMotion } from '../../core/utils/motion';
 import { DOSSIER } from '../../data/dossier.data';
 import { Phase } from '../../models/phase.model';
 
@@ -55,7 +55,10 @@ export class ClassifiedHeaderComponent {
 
   protected goToPhase(phase: Phase): void {
     this.audio.play('tick');
-    this.document.getElementById(phase.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.document.getElementById(phase.id)?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
   }
 
   protected isReached(index: number): boolean {

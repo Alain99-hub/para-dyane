@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { CountUpDirective } from '../../core/directives/count-up.directive';
 import { RevealDirective } from '../../core/directives/reveal.directive';
+import { ScrambleDirective } from '../../core/directives/scramble.directive';
 import { injectVisibility } from '../../core/utils/visibility';
 import { PHASES, SUBJECT } from '../../data/dossier.data';
 import { PhaseLabelComponent } from '../ui/phase-label/phase-label.component';
@@ -14,7 +15,13 @@ const METER_SEGMENTS = 10;
 @Component({
   selector: 'app-threat-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PhaseLabelComponent, RedactedTextComponent, RevealDirective, CountUpDirective],
+  imports: [
+    PhaseLabelComponent,
+    RedactedTextComponent,
+    RevealDirective,
+    CountUpDirective,
+    ScrambleDirective,
+  ],
   templateUrl: './threat-profile.component.html',
   styleUrl: './threat-profile.component.scss',
   host: {

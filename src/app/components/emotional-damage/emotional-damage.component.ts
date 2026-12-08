@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { CountUpDirective } from '../../core/directives/count-up.directive';
 import { RevealDirective } from '../../core/directives/reveal.directive';
+import { ScrambleDirective } from '../../core/directives/scramble.directive';
 import { injectVisibility } from '../../core/utils/visibility';
 import {
   DAMAGE_EVENTS,
@@ -17,7 +18,7 @@ import { PhaseLabelComponent } from '../ui/phase-label/phase-label.component';
 @Component({
   selector: 'app-emotional-damage',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PhaseLabelComponent, RevealDirective, CountUpDirective],
+  imports: [PhaseLabelComponent, RevealDirective, CountUpDirective, ScrambleDirective],
   templateUrl: './emotional-damage.component.html',
   styleUrl: './emotional-damage.component.scss',
   host: {
@@ -42,9 +43,12 @@ export class EmotionalDamageComponent {
 
   protected readonly visible = injectVisibility(0.25);
 
-  /** Anchura final de la barra, en porcentaje de la escala. */
-  protected barWidth(event: EmotionalEvent): string {
-    return `${this.toPercent(event.value).toFixed(3)}%`;
+  /**
+   * Escala final de la barra (0 → 1). La barra se dibuja a ancho completo y se
+   * anima con `scaleX`, que no recalcula el layout en cada fotograma.
+   */
+  protected barScale(event: EmotionalEvent): string {
+    return (event.value / DAMAGE_SCALE_MAX).toFixed(4);
   }
 
   private toPercent(value: number): number {

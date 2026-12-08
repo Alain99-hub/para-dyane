@@ -39,8 +39,11 @@
 
 :host([data-phase='booting']) .art__img,
 :host([data-phase='wiping']) .art__img {
-  transform: scale(1.14);
   opacity: 0.25;
+
+  @include motion {
+    transform: scale(1.14);
+  }
 }
 
 .veil {
@@ -90,13 +93,20 @@
   text-align: center;
   padding: var(--gutter);
   max-width: 44rem;
-  transition: opacity 420ms ease, transform 620ms var(--ease-out);
+  transition: opacity 420ms ease;
+
+  @include motion {
+    transition: opacity 420ms ease, transform 620ms var(--ease-out);
+  }
 }
 
 :host([data-phase='booting']) .inner,
 :host([data-phase='wiping']) .inner {
   opacity: 0;
-  transform: translate3d(0, -14px, 0) scale(0.985);
+
+  @include motion {
+    transform: translate3d(0, -14px, 0) scale(0.985);
+  }
 }
 
 .badge {
@@ -256,7 +266,10 @@
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   color: var(--muted);
-  animation: boot-line 320ms var(--ease-out) both;
+
+  @include motion {
+    animation: boot-line 320ms var(--ease-out) both;
+  }
 }
 
 .boot__line:last-child {
@@ -285,12 +298,18 @@
   overflow: hidden;
 }
 
+// Ancho completo que crece con `scaleX` (compositor, sin recalcular layout).
 .boot__fill {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--red), var(--red-hot));
   box-shadow: 0 0 18px var(--red-hot);
-  transition: width 200ms linear;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+
+  @include motion {
+    transition: transform 200ms linear;
+  }
 }
 
 // --- destello del barrido ----------------------------------------------------

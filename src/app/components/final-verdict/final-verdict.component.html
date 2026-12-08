@@ -3,7 +3,7 @@
   <span class="backdrop__bloom"></span>
 </div>
 
-<app-particles [active]="climaxReached()" />
+<app-particles [active]="climaxReached()" [burst]="burstOrigin()" />
 
 <div class="shell-narrow inner">
   <p class="eyebrow" [class.is-in]="step() >= 0">{{ verdict.eyebrow }}</p>
@@ -13,16 +13,29 @@
   <div class="beats">
     <p class="beat" [class.is-in]="step() >= 2">{{ verdict.beats[0] }}</p>
     <p class="beat" [class.is-in]="step() >= 3">{{ verdict.beats[1] }}</p>
-    <p class="climax" [class.is-in]="climaxReached()">{{ verdict.beats[2] }}</p>
+    <!-- La frase llega palabra a palabra; el texto completo queda para lectores de pantalla. -->
+    <p class="climax" #climax [class.is-in]="climaxReached()">
+      <span class="sr-only">{{ verdict.beats[2] }}</span>
+      @for (word of climaxWords; track $index; let last = $last) {
+        <span class="climax__word" [style.--i]="$index" aria-hidden="true">{{ word }}</span
+        >{{ last ? '' : ' ' }}
+      }
+    </p>
   </div>
 
-  <div class="closing" [class.is-in]="step() >= 5">
+  <div class="closing" [class.is-in]="step() >= 5" [class.is-struck]="stampLanded()">
     <p class="closing__lead">
       {{ closing.lead }}<br />
       {{ closing.lead2 }}
     </p>
 
-    <app-stamp class="closing__stamp" [label]="closing.badge" [sub]="closing.badgeSub" />
+    <app-stamp
+      class="closing__stamp"
+      [label]="closing.badge"
+      [sub]="closing.badgeSub"
+      [armed]="step() >= 5"
+      (landed)="stampLanded.set(true)"
+    />
 
     <p class="closing__heart">
       <span class="closing__heart-icon" aria-hidden="true">❤</span>

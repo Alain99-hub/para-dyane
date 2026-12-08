@@ -154,6 +154,36 @@
   display: grid;
   align-items: end;
   transition: border-color var(--dur-slow) var(--ease-out);
+  view-timeline: --ultimate;
+}
+
+// Energía maldita recorriendo el borde: un `conic-gradient` que gira con
+// `--angle` (registrada con @property) y se recorta a un anillo con máscara.
+.ultimate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    var(--accent) 50deg,
+    transparent 110deg 180deg,
+    var(--accent-deep) 230deg,
+    transparent 290deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+
+  @include motion {
+    animation: spin-angle 6s linear infinite;
+  }
 }
 
 .ultimate__art {
@@ -165,8 +195,21 @@
   object-position: 72% 32%;
   opacity: 0.16;
   filter: invert(1) contrast(1.15) saturate(0);
-  transition: opacity 900ms var(--ease-out), transform 1400ms var(--ease-out);
+  transition: opacity 900ms var(--ease-out), scale 1400ms var(--ease-out);
   z-index: -2;
+}
+
+// Parallax ligado al scroll (decorativo: sin soporte, la imagen queda fija).
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @include motion {
+    .ultimate__art {
+      --parallax: 34px;
+      --parallax-scale: 1.14;
+
+      animation: parallax-drift linear both;
+      animation-timeline: --ultimate;
+    }
+  }
 }
 
 .ultimate__veil {
@@ -278,7 +321,7 @@
 
   .ultimate:hover .ultimate__art {
     opacity: 0.34;
-    transform: scale(1.05);
+    scale: 1.05;
   }
 
   .ultimate:hover .ultimate__rings {

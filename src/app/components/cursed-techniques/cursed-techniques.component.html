@@ -1,7 +1,7 @@
 <div class="shell">
   <header class="head" appReveal>
     <app-phase-label [code]="phase.code" note="Catálogo de amenazas" />
-    <h2 class="phase-title">{{ phase.title }}</h2>
+    <h2 class="phase-title" [appScramble]="phase.title"></h2>
     <p class="doc-text head__lead">
       Cuatro capacidades confirmadas. Ninguna requiere contacto físico para surtir efecto.
     </p>

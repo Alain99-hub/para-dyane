@@ -17,7 +17,7 @@
     </div>
 
     <div class="scan__bar" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="review.analysisLabel">
-      <span class="scan__fill" [style.width.%]="progress()"></span>
+      <span class="scan__fill" [style.--progress]="progress() / 100"></span>
       <span class="scan__beam" aria-hidden="true"></span>
     </div>
 

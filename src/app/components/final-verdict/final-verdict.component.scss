@@ -6,6 +6,7 @@
   isolation: isolate;
   padding-block: clamp(6rem, 16vh, 11rem);
   text-align: center;
+  view-timeline: --verdict;
 }
 
 // --- fondo cálido ------------------------------------------------------------
@@ -35,6 +36,19 @@
 :host([data-step='4']) .backdrop__art,
 :host([data-step='5']) .backdrop__art {
   opacity: 0.16;
+}
+
+// Parallax ligado al scroll (decorativo: sin soporte, la imagen queda fija).
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @include motion {
+    .backdrop__art {
+      --parallax: 60px;
+      --parallax-scale: 1.15;
+
+      animation: parallax-drift linear both;
+      animation-timeline: --verdict;
+    }
+  }
 }
 
 .backdrop__bloom {
@@ -79,12 +93,16 @@
 .beat,
 .closing {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition:
-    opacity 900ms var(--ease-out),
-    transform 900ms var(--ease-out),
-    filter 900ms var(--ease-out);
-  filter: blur(6px);
+  transition: opacity 900ms var(--ease-out);
+
+  @include motion {
+    transform: translate3d(0, 18px, 0);
+    filter: blur(6px);
+    transition:
+      opacity 900ms var(--ease-out),
+      transform 900ms var(--ease-out),
+      filter 900ms var(--ease-out);
+  }
 }
 
 .is-in {
@@ -131,6 +149,8 @@
 }
 
 // --- la frase ----------------------------------------------------------------
+// Es la frase que sostiene toda la página: llega palabra a palabra, cada una
+// desde el desenfoque. Con movimiento reducido aparece entera con un fundido.
 .climax {
   position: relative;
   margin-top: clamp(0.6rem, 2vw, 1.4rem);
@@ -140,7 +160,23 @@
   line-height: 1.04;
   letter-spacing: -0.035em;
   text-wrap: balance;
+  opacity: 0;
+  transition: opacity 1500ms var(--ease-out);
 
+  @include motion {
+    transition: opacity 200ms linear;
+  }
+}
+
+.climax.is-in {
+  opacity: 1;
+  filter: drop-shadow(0 0 46px color-mix(in oklab, var(--gold) 26%, transparent));
+}
+
+// El degradado va en cada palabra (un hijo animado rompería el `background-clip`
+// del padre) y desfasado según su posición, para que el brillo fluya de una a otra.
+.climax__word {
+  display: inline-block;
   background: linear-gradient(
     104deg,
     var(--cream) 6%,
@@ -149,37 +185,42 @@
     var(--cream) 96%
   );
   background-size: 220% 100%;
+  background-position: calc(var(--i) * 28%) 50%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-
-  // Llega desenfocada y se asienta: es la frase que sostiene toda la página.
-  opacity: 0;
-  transform: translate3d(0, 26px, 0);
-  filter: blur(16px);
-  transition:
-    opacity 1500ms var(--ease-out),
-    transform 1500ms var(--ease-out),
-    filter 1500ms var(--ease-out);
+  // Margen para que la cursiva y los remates no se recorten con el clip del texto.
+  padding-inline: 0.04em;
 }
 
-.climax.is-in {
-  opacity: 1;
-  transform: none;
-  filter: drop-shadow(0 0 46px color-mix(in oklab, var(--gold) 26%, transparent));
-
+.climax.is-in .climax__word {
   @include motion {
-    animation: climax-sheen 9s var(--ease-in-out) 1600ms infinite;
+    animation:
+      word-in 1200ms var(--ease-out) calc(var(--i) * 280ms) both,
+      climax-sheen 9s var(--ease-in-out) calc(1800ms + var(--i) * 280ms) infinite;
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.32em, 0);
+    filter: blur(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 
 @keyframes climax-sheen {
   0%,
   100% {
-    background-position: 0% 50%;
+    background-position: calc(var(--i) * 28%) 50%;
   }
   50% {
-    background-position: 100% 50%;
+    background-position: calc(100% - var(--i) * 10%) 50%;
   }
 }
 
@@ -193,6 +234,13 @@
   padding-top: clamp(2rem, 5vw, 3.2rem);
   border-top: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
   width: 100%;
+}
+
+// El sello cae y todo el cierre acusa el golpe.
+.closing.is-struck {
+  @include motion {
+    animation: micro-shake 380ms linear;
+  }
 }
 
 .closing__lead {

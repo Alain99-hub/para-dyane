@@ -1,7 +1,7 @@
 <div class="shell">
   <header class="head" appReveal>
     <app-phase-label [code]="phase.code" note="Telemetría" />
-    <h2 class="phase-title">{{ phase.title }}</h2>
+    <h2 class="phase-title" [appScramble]="phase.title"></h2>
     <p class="doc-text head__lead">{{ report.intro }}</p>
   </header>
 
@@ -41,7 +41,7 @@
             <span class="row__track">
               <span
                 class="row__bar"
-                [style.--target]="barWidth(event)"
+                [style.--target]="barScale(event)"
                 [style.transition-delay.ms]="160 + i * 130"
               ></span>
             </span>

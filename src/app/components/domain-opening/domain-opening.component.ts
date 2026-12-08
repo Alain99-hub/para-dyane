@@ -4,21 +4,25 @@ import { ExperienceService } from '../../core/services/experience.service';
 import { prefersReducedMotion } from '../../core/utils/motion';
 import { DOMAIN_OPENING } from '../../data/dossier.data';
 
-/** Instante (ms) en que se descubre cada capa: arte, kanji, título y técnica. */
-const SCRIPT = [80, 750, 1550, 2800] as const;
+/**
+ * Instante (ms) en que se descubre cada capa: arte, kanji, título y técnica.
+ * El título espera a que el último carácter del kanji haya destellado.
+ */
+const SCRIPT = [80, 750, 1900, 2950] as const;
 
-/** Cuándo empieza a disiparse la expansión. */
-const LEAVE_AT = 4900;
+/** Cuándo empieza a cerrarse la expansión. */
+const LEAVE_AT = 5000;
 const REDUCED_LEAVE_AT = 2600;
 
-/** Lo que dura el fundido de salida (igual que su transición en el SCSS). */
+/** Lo que dura el cierre (igual que su transición en el SCSS). */
 const FADE_MS = 900;
 
 /**
  * El secreto de la tarjeta: expansión de dominio a pantalla completa.
  *
- * Aparece ya en negro — el vacío de la tarjeta la precede — y al disiparse deja
- * a la vista la pantalla de bloqueo del expediente, que espera montada debajo.
+ * Aparece ya en negro — el vacío de la tarjeta la precede — y al cerrarse en un
+ * círculo hacia el centro deja a la vista la pantalla de bloqueo del
+ * expediente, que espera montada debajo.
  */
 @Component({
   selector: 'app-domain-opening',
@@ -37,6 +41,8 @@ export class DomainOpeningComponent {
   private readonly experience = inject(ExperienceService);
 
   protected readonly copy = DOMAIN_OPENING;
+  /** El kanji se descubre carácter a carácter. */
+  protected readonly kanji = [...DOMAIN_OPENING.kanji];
   protected readonly step = signal(0);
   protected readonly leaving = signal(false);
 

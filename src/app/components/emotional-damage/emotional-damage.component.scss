@@ -89,10 +89,12 @@
   overflow: visible;
 }
 
+// La barra mide siempre el ancho completo y crece con `scaleX`: se queda en el
+// compositor en vez de recalcular el layout en cada fotograma.
 .row__bar {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 0;
+  width: 100%;
   border-radius: 3px;
   background: linear-gradient(
     90deg,
@@ -100,11 +102,16 @@
     var(--accent)
   );
   box-shadow: 0 0 26px -8px var(--accent);
-  transition: width 1100ms var(--ease-out);
+  transform: scaleX(0);
+  transform-origin: left center;
+
+  @include motion {
+    transition: transform 1100ms var(--ease-out);
+  }
 }
 
 .chart.is-live .row__bar {
-  width: var(--target, 0%);
+  transform: scaleX(var(--target, 0));
 }
 
 .row.is-off .row__bar {
@@ -112,9 +119,26 @@
   box-shadow:
     0 0 34px -6px var(--accent),
     0 0 0 1px color-mix(in oklab, #fff 35%, transparent);
+}
 
-  @include motion {
-    animation: bloom 2.6s var(--ease-in-out) 1.6s infinite;
+// El 11 no cabe: la barra se pasa del tope, rebota y la fila acusa el golpe.
+@include motion {
+  .row.is-off .row__bar {
+    transition: transform 1500ms var(--ease-spring);
+  }
+
+  .chart.is-live .row.is-off {
+    animation: micro-shake 420ms linear 900ms;
+  }
+
+  .chart.is-live .row.is-off .row__bar {
+    animation: bar-pulse 2.6s var(--ease-in-out) 2.4s infinite;
+  }
+}
+
+@keyframes bar-pulse {
+  50% {
+    opacity: 0.78;
   }
 }
 

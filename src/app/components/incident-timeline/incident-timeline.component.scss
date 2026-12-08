@@ -38,6 +38,60 @@
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   background: var(--ink);
+  view-timeline: --site;
+
+  // Línea del escáner: su borde inferior acompaña al barrido de revelado.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 72%,
+      color-mix(in oklab, var(--accent) 22%, transparent) calc(100% - 3px),
+      var(--accent) calc(100% - 2px)
+    );
+  }
+}
+
+// La foto se descubre como un documento escaneado, de arriba abajo.
+@include motion {
+  .site.reveal .site__frame {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .site.reveal--in .site__frame {
+    animation: frame-scan 1200ms var(--ease-in-out) 180ms both;
+  }
+
+  .site.reveal--in .site__frame::after {
+    animation: scan-line 1200ms var(--ease-in-out) 180ms both;
+  }
+}
+
+@keyframes frame-scan {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -100%, 0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
 }
 
 .site__img {
@@ -47,13 +101,26 @@
   object-position: 50% 35%;
   opacity: 0.72;
   filter: saturate(0.85) contrast(1.08);
-  transition: transform 1200ms var(--ease-out), opacity var(--dur-slow) ease;
+  transition: scale 1200ms var(--ease-out), opacity var(--dur-slow) ease;
 }
 
 @include hoverable {
   .site:hover .site__img {
-    transform: scale(1.04);
+    scale: 1.04;
     opacity: 0.88;
+  }
+}
+
+// Parallax ligado al scroll (decorativo: sin soporte, la imagen queda fija).
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @include motion {
+    .site__img {
+      --parallax: 22px;
+      --parallax-scale: 1.12;
+
+      animation: parallax-drift linear both;
+      animation-timeline: --site;
+    }
   }
 }
 

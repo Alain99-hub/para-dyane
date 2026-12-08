@@ -11,9 +11,15 @@
     <span>{{ dossier.classification }}</span>
   </p>
 
-  <p class="dept" [appTypewriter]="department" [speed]="16" [sonify]="true"></p>
+  <p
+    class="dept"
+    [appTypewriter]="department"
+    [speed]="16"
+    [sonify]="true"
+    [play]="revealed()"
+  ></p>
 
-  <h1 class="title">{{ dossier.lockLine }}</h1>
+  <h1 class="title" [appScramble]="dossier.lockLine" [play]="revealed()" [speed]="45"></h1>
 
   <ul class="tags">
     @for (tag of dossier.tags; track tag) {
@@ -52,7 +58,7 @@
   </button>
 
   <p class="note" id="intro-note">{{ dossier.accessNote }}</p>
-  <p class="file-id">{{ dossier.id }}</p>
+  <p class="file-id" [appScramble]="dossier.id" [play]="revealed()" [startDelay]="500"></p>
 </div>
 
 @if (phase() !== 'idle') {
@@ -68,7 +74,7 @@
     </ul>
 
     <div class="boot__bar">
-      <span class="boot__fill" [style.width.%]="progress()"></span>
+      <span class="boot__fill" [style.--progress]="progress()"></span>
     </div>
   </div>
 }

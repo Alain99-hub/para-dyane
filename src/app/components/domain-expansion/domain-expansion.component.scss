@@ -73,12 +73,18 @@
   overflow: hidden;
 }
 
+// Ancho completo que crece con `scaleX` (compositor, sin recalcular layout).
 .scan__fill {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--accent-deep), var(--accent));
-  transition: width 520ms var(--ease-out);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+
+  @include motion {
+    transition: transform 520ms var(--ease-out);
+  }
 }
 
 .scan__beam {
@@ -127,7 +133,9 @@
 }
 
 .scan__line {
-  animation: log-in 300ms var(--ease-out);
+  @include motion {
+    animation: log-in 300ms var(--ease-out);
+  }
 }
 
 @keyframes log-in {

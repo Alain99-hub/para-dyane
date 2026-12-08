@@ -11,6 +11,13 @@
   initial-value: 0;
 }
 
+// Ángulo animable para los bordes de energía (`conic-gradient(from var(--angle))`).
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 :root {
   color-scheme: dark;
 
@@ -77,18 +84,23 @@
   // --- tiempos -------------------------------------------------------------
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  // Curvas físicas con `linear()` (Baseline): se pasan del objetivo y se asientan.
+  // Sólo para transform: aplicadas a opacity parpadearían al rebasar 0 o 1.
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%,
+    1.108 26%, 1.104 27.6%, 1.073 32.3%, 1.035 37.1%, 1.008 42.1%, 0.995 47.4%, 0.993 55.4%, 1.001 72.1%, 1
+  );
+  --ease-bounce: linear(
+    0, 0.214 14.7%, 0.386 23.7%, 0.598 31.9%, 0.999 44.7%, 0.807 52.6%, 0.762 56%, 0.747 59.4%,
+    0.758 62.4%, 0.793 65.6%, 0.999 77.4%, 0.961 81.2%, 0.949 84.8%, 0.956 88%, 0.993 95.5%, 1
+  );
   --dur-fast: 180ms;
   --dur: 420ms;
   --dur-slow: 900ms;
 }
 
 html {
-  // La temperatura viaja suave entre fases en vez de saltar de golpe.
+  // La temperatura viaja suave entre fases en vez de saltar de golpe. Es un
+  // cambio de color, no de movimiento: se mantiene también con movimiento reducido.
   transition: --warmth 1100ms var(--ease-in-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    transition: none;
-  }
 }

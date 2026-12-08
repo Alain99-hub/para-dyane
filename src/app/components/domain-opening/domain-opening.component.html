@@ -10,9 +10,15 @@
 </div>
 
 <div class="flash" aria-hidden="true"></div>
+<div class="burst" aria-hidden="true"></div>
 
 <div class="inner" role="status" aria-live="polite">
-  <p class="kanji" lang="ja">{{ copy.kanji }}</p>
+  <p class="kanji" lang="ja">
+    <span class="sr-only">{{ copy.kanji }}</span>
+    @for (char of kanji; track $index) {
+      <span class="kanji__char" [style.--i]="$index" aria-hidden="true">{{ char }}</span>
+    }
+  </p>
   <h2 class="title">{{ copy.title }}</h2>
   <p class="technique">
     <span class="technique__key">{{ copy.techniqueLabel }}</span>{{ copy.technique }}

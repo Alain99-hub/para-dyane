@@ -1,4 +1,6 @@
-<div class="stamp" [class.is-stamped]="visible()" [attr.data-tone]="tone()">
+<div class="stamp" [class.is-stamped]="stamped()" [attr.data-tone]="tone()">
+  <span class="stamp__splash" aria-hidden="true"></span>
+
   <div class="stamp__frame">
     <span class="stamp__label">{{ label() }}</span>
     @if (sub(); as sub) {

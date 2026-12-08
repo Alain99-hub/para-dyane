@@ -131,43 +131,70 @@
   }
 }
 
+/// Sacudida breve de impacto (sello, título del dominio, barra fuera de escala).
+@keyframes micro-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: -3px 1px;
+  }
+  30% {
+    translate: 3px -2px;
+  }
+  45% {
+    translate: -2px 2px;
+  }
+  60% {
+    translate: 2px -1px;
+  }
+  80% {
+    translate: -1px 0;
+  }
+}
+
+/// Parallax ligado al scroll: la imagen se desliza más despacio que la página.
+/// Se usa con `animation-timeline` dentro de `@supports`; sin soporte no se aplica.
+@keyframes parallax-drift {
+  from {
+    transform: translate3d(0, calc(var(--parallax, 40px) * -1), 0) scale(var(--parallax-scale, 1.12));
+  }
+  to {
+    transform: translate3d(0, var(--parallax, 40px), 0) scale(var(--parallax-scale, 1.12));
+  }
+}
+
+/// Gira `--angle` (registrada con @property) para los bordes de energía.
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
 // -----------------------------------------------------------------------------
 //  Contrato de `appReveal`: la directiva añade `.reveal` al inicializar y
 //  `.reveal--in` cuando el elemento entra en el viewport.
+//
+//  Movimiento reducido: el elemento sólo aparece con un fundido, sin
+//  desplazamiento ni desenfoque, y siempre termina visible.
 // -----------------------------------------------------------------------------
 .reveal {
   opacity: 0;
-  transform: translate3d(0, var(--reveal-shift, 22px), 0);
-  transition:
-    opacity 760ms var(--ease-out) var(--reveal-delay, 0ms),
-    transform 760ms var(--ease-out) var(--reveal-delay, 0ms),
-    filter 760ms var(--ease-out) var(--reveal-delay, 0ms);
-  filter: blur(var(--reveal-blur, 4px));
-  will-change: opacity, transform;
+  transition: opacity 760ms var(--ease-out) var(--reveal-delay, 0ms);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate3d(0, var(--reveal-shift, 22px), 0);
+    filter: blur(var(--reveal-blur, 4px));
+    transition:
+      opacity 760ms var(--ease-out) var(--reveal-delay, 0ms),
+      transform 760ms var(--ease-out) var(--reveal-delay, 0ms),
+      filter 760ms var(--ease-out) var(--reveal-delay, 0ms);
+  }
 }
 
 .reveal--in {
   opacity: 1;
   transform: none;
   filter: none;
-  will-change: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal--in {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
 }

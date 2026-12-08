@@ -7,6 +7,7 @@
 .stamp {
   --ink-color: var(--gold);
 
+  position: relative;
   display: inline-block;
   opacity: 0;
   transform: rotate(-6deg) scale(1);
@@ -16,11 +17,53 @@
   --ink-color: var(--red-hot);
 }
 
+// Espera a que el cierre termine de aparecer antes de caer (ver IMPACT_MS).
 .stamp.is-stamped {
   opacity: 1;
 
   @include motion {
-    animation: stamp-in 720ms var(--ease-out) forwards;
+    animation: stamp-in 720ms var(--ease-out) 450ms both;
+  }
+}
+
+// Salpicadura de tinta en el instante del impacto; quedan restos tenues.
+.stamp__splash {
+  position: absolute;
+  inset: -28% -14%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 8% 30%, var(--ink-color) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 22%, var(--ink-color) 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 84%, var(--ink-color) 0 4px, transparent 5px),
+    radial-gradient(circle at 14% 78%, var(--ink-color) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 4%, var(--ink-color) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 62% 97%, var(--ink-color) 0 2px, transparent 3px),
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--ink-color) 22%, transparent),
+      transparent
+    );
+}
+
+.stamp.is-stamped .stamp__splash {
+  @include motion {
+    animation: ink-splash 1100ms var(--ease-out) 1010ms both;
+  }
+}
+
+@keyframes ink-splash {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  14% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.2;
+    transform: scale(1.08);
   }
 }
 
